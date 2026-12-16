@@ -1,0 +1,57 @@
+name: Sync project pages
+
+on:
+  push:
+    branches:
+      - main
+      - paper
+      - radar
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: project-pages-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site directory
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Assemble the two project routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main paper radar
+          stage="$(mktemp -d)"
+          mkdir -p "$stage/paper" "$stage/radar"
+          git archive origin/paper index.html paper static | tar -x -C "$stage/paper"
+          git archive origin/radar index.html app.js style.css | tar -x -C "$stage/radar"
+
+          rm -rf robotwin-clean2clutter hardware-hackathon-radar
+          mkdir -p robotwin-clean2clutter hardware-hackathon-radar
+          cp -a "$stage/paper/." robotwin-clean2clutter/
+          cp -a "$stage/radar/." hardware-hackathon-radar/
+          rm -rf "$stage"
+
+      - name: Publish the assembled routes to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add robotwin-clean2clutter hardware-hackathon-radar
+          if git diff --cached --quiet; then
+            echo "Project routes already match their source branches."
+            exit 0
+          fi
+          git commit -m "Sync published pages from paper and radar branches"
+          git push origin HEAD:main
