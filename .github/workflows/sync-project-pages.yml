@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main paper radar
+          git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/paper:refs/remotes/origin/paper +refs/heads/radar:refs/remotes/origin/radar
           stage="$(mktemp -d)"
           mkdir -p "$stage/paper" "$stage/radar"
           git archive origin/paper index.html paper static | tar -x -C "$stage/paper"
