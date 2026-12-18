@@ -7,6 +7,7 @@
   <meta name="description" content="A bilingual global radar for hardware, robotics, and embodied AI hackathons.">
   <title>Hardware Hackathon Radar · AlexDrives</title>
   <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <link rel="preconnect" href="https://opengraph.githubassets.com">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -60,6 +61,54 @@
   </main>
 
   <footer class="site-footer"><a class="wordmark" href="../">A<span>/</span>D</a><span data-i18n="footer">为走出屏幕的创意而建。</span><a href="https://github.com/AlexDrives/hardware-hackathon-radar" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+
+  <div id="event-modal" class="event-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" tabindex="-1">
+      <div class="modal-topbar">
+        <div class="modal-badges" id="modal-badges"></div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-scroll">
+        <header class="modal-header">
+          <h2 class="modal-title" id="modal-title"></h2>
+          <div class="modal-meta" id="modal-meta"></div>
+          <div class="modal-cta-row">
+            <a class="modal-primary-btn" id="modal-official-link" href="#" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="visit_official">访问赛事官网</span><span aria-hidden="true">↗</span>
+            </a>
+            <span class="modal-verified" id="modal-verified"></span>
+          </div>
+        </header>
+
+        <section class="modal-section">
+          <h3 class="modal-section-title" data-i18n="modal_brief_title">赛事简要信息</h3>
+          <p class="modal-brief" id="modal-brief"></p>
+          <dl class="modal-facts" id="modal-facts"></dl>
+        </section>
+
+        <section class="modal-section" id="modal-gallery-section">
+          <h3 class="modal-section-title" data-i18n="modal_gallery_title">参考图片与视觉</h3>
+          <div class="modal-gallery" id="modal-gallery"></div>
+        </section>
+
+        <section class="modal-section" id="modal-projects-section">
+          <h3 class="modal-section-title" data-i18n="modal_projects_title">参考作品与案例</h3>
+          <div class="modal-projects" id="modal-projects"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="image-lightbox" class="image-lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <figure class="lightbox-frame">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">×</button>
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
   <script src="app.js" defer></script>
 </body>
 </html>
