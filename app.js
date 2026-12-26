@@ -1,50 +1,4 @@
-const DATA_URL = "https://raw.githubusercontent.com/AlexDrives/hardware-hackathon-radar/main/data/hackathons.json";
-
-const copy = {
-  zh: {
-    nav_events: "活动", nav_source: "数据与源码 ↗", eyebrow: "全球硬件创造活动 · 持续更新",
-    headline: "把想法<br><em>做进现实。</em>", lede: "为硬件创客、机器人开发者与具身 AI 团队整理值得参加的黑客松和挑战赛。",
-    explore: "探索活动", updated_label: "最近核验", global_entry: "面向全球的机会优先", index_label: "活动雷达",
-    stat_open: "开放报名", stat_tracked: "追踪活动", stat_regions: "海内外 · 线上与线下", dataset_link: "查看结构化数据",
-    section_kicker: "FIELD NOTES · 01—33", section_title: "正在发生的<br><em>创造机会。</em>",
-    section_intro: "从周末原型冲刺到长期开放挑战，找到下一个值得动手的现场。",
-    search_placeholder: "搜索活动、硬件或地区", filter_status: "报名状态", filter_region: "地区",
-    status_all: "所有状态", status_open: "开放中", status_soon: "即将开放", status_reference: "往届与参考", status_unverified: "待核实",
-    region_all: "所有地区", region_global: "全球线上", region_china: "中国", region_na: "北美", region_europe: "欧洲",
-    empty: "没有符合条件的活动，试试其他筛选。", data_note: "活动信息会变化。报名资格、截止日期和硬件要求请以主办方页面为准。",
-    contribute: "一起补充 ↗", footer: "为走出屏幕的创意而建。",
-    inspect_btn: "详情与作品", action: "官网", visit_official: "访问赛事官网",
-    modal_brief_title: "赛事简要信息", modal_gallery_title: "参考图片与视觉", modal_projects_title: "参考作品与案例",
-    visit_project: "查看作品 / 资料 ↗",
-    reg_window: "报名窗口", eligibility: "参与资格", hardware: "硬件与工具", prize: "奖项", notes: "备注", verified: "核验日期",
-    format: {online: "线上", "in-person": "线下", hybrid: "混合"},
-    region: {Global: "全球", China: "中国", "North America": "北美", Europe: "欧洲"},
-    status: {open: "开放报名", opening_soon: "即将开放", interest_only: "意向登记", closed: "报名结束", ended: "已结束", unverified: "待核实"},
-    results: (shown, total) => `显示 ${shown} / ${total} 场`, load_error: "暂时无法读取公开活动数据，请稍后刷新。"
-  },
-  en: {
-    nav_events: "Events", nav_source: "Data & source ↗", eyebrow: "GLOBAL HARDWARE EVENTS · LIVE INDEX",
-    headline: "Ideas made<br><em>physical.</em>", lede: "A curated guide to hackathons and challenges for hardware makers, robotics builders, and embodied AI teams.",
-    explore: "Explore events", updated_label: "Last verified", global_entry: "Global entry opportunities first", index_label: "Event radar",
-    stat_open: "Open now", stat_tracked: "Events tracked", stat_regions: "Worldwide · online & in person", dataset_link: "Browse structured data",
-    section_kicker: "FIELD NOTES · 01—33", section_title: "A world of<br><em>things to build.</em>",
-    section_intro: "From weekend prototype sprints to long-running open challenges, find your next reason to make.",
-    search_placeholder: "Search events, hardware, or region", filter_status: "Registration status", filter_region: "Region",
-    status_all: "All statuses", status_open: "Open now", status_soon: "Coming soon", status_reference: "Past & references", status_unverified: "Unverified",
-    region_all: "All regions", region_global: "Global online", region_china: "China", region_na: "North America", region_europe: "Europe",
-    empty: "No events match these filters. Try another combination.", data_note: "Event details change. Confirm eligibility, deadlines, and hardware requirements with the organizer.",
-    contribute: "Contribute ↗", footer: "For ideas that reach beyond the screen.",
-    inspect_btn: "Brief & works", action: "Site", visit_official: "Visit official site",
-    modal_brief_title: "Event Brief & Key Facts", modal_gallery_title: "Reference Visuals", modal_projects_title: "Reference Works & Benchmarks",
-    visit_project: "View project / archive ↗",
-    reg_window: "Registration", eligibility: "Eligibility", hardware: "Hardware & tools", prize: "Prizes", notes: "Notes", verified: "Verified",
-    format: {online: "Online", "in-person": "In person", hybrid: "Hybrid"},
-    region: {Global: "Global", China: "China", "North America": "North America", Europe: "Europe"},
-    status: {open: "Registration open", opening_soon: "Opening soon", interest_only: "Interest only", closed: "Registration closed", ended: "Ended", unverified: "Unverified"},
-    results: (shown, total) => `${shown} / ${total} events`, load_error: "The public event data could not be loaded. Please refresh in a moment."
-  }
-};
-
+"use strict";
 const EVENT_CATALOG = {
   "d-robotics-2026": {
     brief: {
@@ -368,408 +322,264 @@ const EVENT_CATALOG = {
   }
 };
 
-function escapeXml(str) {
-  return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+const DATA_URL = 'https://raw.githubusercontent.com/AlexDrives/hardware-hackathon-radar/main/data/hackathons.json';
+const $ = s => document.querySelector(s);
+const all = s => [...document.querySelectorAll(s)];
+const esc = x => String(x ?? '').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url = x => /^https:\/\//.test(x) ? esc(x) : '#';
+const paths = {
+  save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  github:'M9 22v-4c-4 1-4-2-6-2m12 6v-3.5c0-1-.2-1.6-.7-2.1 3.4-.4 6.7-1.7 6.7-7a5.5 5.5 0 0 0-1.5-3.8c.2-.6.7-2.4-.2-4-1 0-2.5.5-4 1.6a14 14 0 0 0-6.6 0c-1.5-1.1-3-1.6-4-1.6-.9 1.6-.4 3.4-.2 4A5.5 5.5 0 0 0 3 9.4c0 5.3 3.3 6.6 6.7 7-.5.5-.7 1.1-.7 2.1',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',
+  list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M9 15l3 3 3-3m-3 3v-6',
+  plane:'M21 3q-2-2-5 2l-4 4-9-2-1 2 8 4-4 5-3-1-1 1 4 4 1-1-1-3m0 0 5-4 4 8 2-1-2-9 4-4q4-3 2-5Z',
+  refresh:'M3 5v6h6M21 19v-6h-6M3 11a9 9 0 0 1 17-3M4 16a9 9 0 0 0 17-3',
+  pin:'M19.5 10C19.5 15 12 22 12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  next:'m9 5 7 7-7 7', down:'m6 9 6 6 6-6',out:'M5 19 19 5M6 5h13v13',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  hot:'m12 2 3 6.5 7 .8-5.3 5 1.5 7-6.2-3.5-6.2 3.5 1.5-7-5.3-5 7-.8z',
+  check:'m4 12 5 5L20 6',close:'M5 5l14 14M19 5 5 19', web:'M3 4h18v13H3zM8 21h8m-4-4v4',
+  sort:'M7 3v17M3 7l4-4 4 4m6 14V4m-4 13 4 4 4-4'
+};
+const icon = k => '<svg aria-hidden="true" class="ic" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+all('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i));
+function get(k){try{return localStorage.getItem(k)}catch{return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch{toast(t('浏览器未开启本地存储|Browser storage disabled'))}}
+let lang=get('radar-language')==='en'?'en':'zh';
+const t=s=>String(s).split('|')[lang==='zh'?0:1]||s;
+const label=(o,k)=>t(o[k]||k);
+let view=get('radar-view')==='cards'?'cards':'list',tab='live',pick='',events=[],shown=[],current=null;
+const saved=new Set((get('radar-stars')||'').split(',').filter(Boolean));
+const applied=new Set((get('radar-applied')||'').split(',').filter(Boolean));
+const statuses={open:'开放中|Open',unverified:'待核实|Verify',interest_only:'意向登记|Interest',opening_soon:'即将开放|Soon',closed:'已截止|Closed',ended:'已结束|Ended'};
+const formats={'in-person':'线下|In person',online:'线上|Online',hybrid:'混合|Hybrid'};
+const regions={China:'中国|China',Asia:'亚洲其他地区|Rest of Asia','North America':'北美|North America',Europe:'欧洲|Europe',Oceania:'大洋洲|Oceania',Global:'全球|Global'};
+const travel={capped:'限额报销|Capped',grant:'可申请资助|Grant',none:'差旅自理|Self-funded',hospitality:'提供餐食|Meals',award:'仅领奖差旅|Awards only',online:'无需出行|Remote',unknown:'待确认|Unconfirmed'};
+const types={board:'申请板卡|Board request',priority:'优先轮|Priority',submission:'交作品|Submit',application:'报名|Apply'};
+const titles={live:'近期赛事|Upcoming events',past:'往届与截止|Past & closed',saved:'我的收藏|Saved events',all:'全部赛事|All events',watch:'持续关注|Watchlist'};
+const picks={open:'开放中|Open',featured:'重点推荐|Featured',funded:'差旅支持|Travel support',week:'7 天内截止|Due in 7 days',robot:'机器人|Robotics',xr:'XR / AR',applied:'已报名|Applied'};
+const filters={travel:['差旅政策|Travel',travel],area:['全部地区|Region',regions],format:['参赛形式|Format',formats],status:['报名状态|Status',statuses],sort:['排序|Sort',{recommend:'推荐排序|Recommended',deadline:'截止优先|Deadline',date:'比赛日期|Event date',name:'名称|Name'}]};
+let opts={sort:'recommend'};
+const funded=e=>['capped','grant'].includes(e.travel.status);
+const day=86400000;
+const time=at=>Date.parse(at.length===10?at+'T23:59:59+08:00':at);
+const next=e=>e.deadlines.find(v=>time(v.at)>=Date.now());
+const name=e=>lang==='en'?e.name_en||e.display_name||e.name:e.display_name||e.name;
+const loc=e=>lang==='zh'?e.location_zh||e.location:e.format==='online'?'Online':e.location;
+const brief=e=>e.brief?.[lang]||e.hardware_or_stack;
+const archived=e=>['closed','ended'].includes(state(e));
+function state(e){
+  if(e.registration_status==='ended')return 'ended';
+  if(e.start_date && Date.now()>time(e.start_date) && !e.watch)return 'closed';
+  const cut=e.deadlines.find(x=>x.type==='application')||e.deadlines.at(-1);
+  return cut && time(cut.at)<Date.now()?'closed':e.registration_status;
+}
+function dayText(at){
+ const d=new Date(at+'T00:00Z');
+ return lang==='zh'? (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日':d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+}
+function when(e){
+ const ds=e.event_dates.match(/\d{4}-\d\d-\d\d/g);
+ if(e.id==='robosoft-2027')return dayText(e.start_date)+' '+t('签到|check-in');
+ if(e.id==='robosg-embodied-ai-2027')return dayText(e.start_date)+' '+t('决赛|final');
+ if(e.id==='awe-2027')return t('5–6 月暂定|May–Jun TBC');
+ if(e.id==='lahacks-2027')return t('4 月中旬|Mid-April');
+ if(e.id==='yai-singapore-2027')return dayText(e.start_date)+' '+t('决赛周末|finals');
+ if(!ds)return t('待公布|TBA');
+ if(e.format==='online'&&ds.length===1 && !e.start_date)return t('线上征集|Online call');
+ return dayText(ds[0])+(ds[1]?' – '+dayText(ds[1]):'');
+}
+function milestone(e){
+ const d=next(e);
+ if(archived(e))return '<span class="muted">'+label(statuses,state(e))+'</span>';
+ if(!d)return '<span class="muted">'+(e.watch?t('待公布|TBA'):/rolling/i.test(e.registration_window)?t('滚动审核|Rolling'):t('查看官网|Check site'))+'</span>';
+ const diff=time(d.at)-Date.now();
+ const hours=Math.ceil(diff/3600000);
+ let tag=diff<=7*day?(hours<=24&&d.at.length>10?hours+t(' 小时内|h left'):Math.ceil(hours/24)+t(' 天内|d left')):label(types,d.type);
+ return '<b class="'+(diff<=7*day?'soon':'')+'">'+dayText(d.at.slice(0,10))+'</b><small>'+label(types,d.type)+(diff<=7*day?' · '+tag:d.at.length>10?' · '+d.at.slice(11,16):'')+'</small>';
+}
+function toast(msg){const n=$('#notice');n.textContent=msg;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,2400)}
+function controls(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+ all('[data-t]').forEach(a=>a.textContent=t(a.dataset.t));
+ $('h1').innerHTML=lang==='zh'?'全球硬件<span>黑客松雷达</span>':'Hardware <span>Radar</span>';
+ const q=$('#q');q.placeholder=t('搜索赛事、城市、技术栈…|Search events, cities, technologies…');q.setAttribute('aria-label',q.placeholder);
+ $('#selects').innerHTML=Object.entries(filters).map(([key,[title,obj]])=>'<label class="sel">'+(key==='sort'?icon('sort'):'')+'<select id="'+key+'" aria-label="'+t(title)+'">'+(key==='sort'?'':'<option value="">'+t(title)+'</option>')+Object.keys(obj).map(k=>'<option value="'+k+'">'+label(obj,k)+'</option>').join('')+'</select>'+icon('down')+'</label>').join('');
+ all('select').forEach(s=>{s.value=opts[s.id]||'';s.onchange=()=>{opts[s.id]=s.value; if(s.id==='status'&&s.value){if(tab==='live'&&['closed','ended'].includes(s.value))tab='past';else if(tab==='past'&&!['closed','ended'].includes(s.value))tab='live';if(pick==='open')pick=''} if(s.id==='travel'&&pick==='funded')pick=''; render()}});
+ all('[data-view]').forEach((a,i)=>{a.title=i?t('卡片视图|Cards'):t('列表视图|List');a.setAttribute('aria-label',a.title)});
+ $('#pins').innerHTML=[[115,93,'Stanford',-36,17],[218,83,'MIT',-23,-38],[387,63,'Berlin',13,-16],[602,106,'Shanghai',14,-26],[568,166,'Singapore',-102,-7],[666,223,'',0,0]].map(([x,y,l,dx,dy])=>'<g transform="translate('+x+' '+y+')"><circle r="14" fill="#2164ff" fill-opacity=".14"/><circle r="7" fill="#235bf8" stroke="white" stroke-width="2.6"/>'+(l?'<g transform="translate('+dx+' '+dy+')"><rect width="'+(l.length*8+22)+'" height="25" rx="6" fill="#fff" stroke="#c9dafe"/><text y="17" x="11" fill="#23478a" font-size="14" font-weight="650">'+l+'</text></g>':'')+'</g>').join('');
 }
 
-function buildBlueprintSvg(event, lang, mode) {
-  const isZh = lang === "zh";
-  const title = escapeXml((event.name || "").slice(0, 42));
-  const loc = escapeXml((event.location || "Global").slice(0, 40));
-  const dates = escapeXml((event.event_dates || "TBD").slice(0, 40));
-  const cats = (event.category || ["hardware"]).slice(0, 3).map((c) => c.toUpperCase()).join(" · ");
-  const stack = escapeXml((event.hardware_or_stack || "Hardware / Robotics / Edge AI").slice(0, 56));
-  const badge = mode === "blueprint"
-    ? (isZh ? "FIELD BRIEF · 赛事蓝图" : "FIELD BRIEF · EVENT BLUEPRINT")
-    : (isZh ? "STACK & RADAR · 硬件参考" : "STACK & RADAR · HARDWARE SPEC");
-  const bg = mode === "blueprint" ? "#153b32" : "#f4f4ee";
-  const fg = mode === "blueprint" ? "#fffef9" : "#17231f";
-  const sub = mode === "blueprint" ? "#b7d3c4" : "#5a6860";
-  const accent = mode === "blueprint" ? "#c6ef55" : "#153b32";
-  const gridColor = mode === "blueprint" ? "rgba(198,239,85,0.12)" : "rgba(21,59,50,0.08)";
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
-    <rect width="800" height="450" fill="${bg}"/>
-    <g stroke="${gridColor}" stroke-width="1">
-      <line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/>
-      <line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/>
-      <line x1="160" y1="0" x2="160" y2="450"/><line x1="320" y1="0" x2="320" y2="450"/>
-      <line x1="480" y1="0" x2="480" y2="450"/><line x1="640" y1="0" x2="640" y2="450"/>
-    </g>
-    <circle cx="670" cy="145" r="88" fill="none" stroke="${accent}" stroke-opacity="0.32" stroke-width="1.5"/>
-    <circle cx="670" cy="145" r="52" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <circle cx="670" cy="145" r="7" fill="${accent}"/>
-    <text x="48" y="64" fill="${accent}" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">${badge}</text>
-    <text x="48" y="138" fill="${fg}" font-family="Georgia, serif" font-size="30" font-weight="600">${title}</text>
-    <text x="48" y="182" fill="${sub}" font-family="ui-monospace, monospace" font-size="15">${escapeXml(cats)}</text>
-    <rect x="48" y="230" width="704" height="1" fill="${gridColor}"/>
-    <text x="48" y="274" fill="${sub}" font-family="ui-monospace, monospace" font-size="13">DATES · ${dates}</text>
-    <text x="48" y="306" fill="${sub}" font-family="ui-monospace, monospace" font-size="13">VENUE · ${loc}</text>
-    <text x="48" y="352" fill="${fg}" font-family="system-ui, sans-serif" font-size="15">${stack}</text>
-    <text x="48" y="408" fill="${accent}" font-family="ui-monospace, monospace" font-size="12">HARDWARE HACKATHON RADAR · ALEXDRIVES</text>
-  </svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+const marks={mit:['MIT','#a31f34'],tree:['T','#08754b'],hackillinois:['I','#ea5722'],boiler:['P','#382f20'],makeuoft:['M','#153f8a'],hacklab:['HL','#252547'],robosg:['SG','#d23539'],tindie:['Ti','#1688aa'],yai:['Y','#5935df'],utra:['U','#1442a5'],hackster:['H','#1167cf'],robosoft:['RS','#077b81'],dragon:['D','#0b497f'],mlh:['MLH','#244290'],oshw:['LC','#226dec'],eda:['LC','#226dec'],desktop:['LC','#226dec'],pcb:['LC','#226dec']};
+function mark(e){
+ let [abbr,c]=Object.entries(marks).find(([k])=>e.id.startsWith(k)||k==='mit'&&e.name.includes('MIT CSAIL'))?.[1]||[name(e).slice(0,2).toUpperCase(),'#4157ad'];
+ return '<span class="mark" aria-hidden="true" style="--c:'+c+'">'+esc(abbr)+'</span>';
+}
+function badge(e){return '<span class="badge '+esc(state(e))+'">'+label(statuses,state(e))+'</span>'}
+function flight(e){
+ const k=e.travel.status;
+ return '<span class="travel '+esc(k)+'">'+icon(k==='online'?'web':'plane')+label(travel,k)+'</span>'
+}
+function bookmark(e){
+ return '<button class="star" data-star="'+esc(e.id)+'" aria-label="'+t('收藏|Save')+' '+esc(name(e))+'" aria-pressed="'+saved.has(e.id)+'">'+icon('save')+'</button>';
+}
+function row(e){
+ return '<article class="row" data-id="'+esc(e.id)+'"><div class="item">'+mark(e)+'<div><button class="name" data-detail="'+esc(e.id)+'">'+esc(name(e))+'</button>'+(applied.has(e.id)?'<span class="checked">'+icon('check')+t('已报名|Applied')+'</span>':'')+'<p>'+esc(brief(e))+'</p></div></div>'+
+ '<div class="place">'+esc(loc(e))+'<small>'+label(formats,e.format)+' · '+esc(when(e))+'</small></div>'+
+ '<div class="due">'+milestone(e)+'</div><div class="cost">'+flight(e)+'</div><div class="state">'+badge(e)+'</div><div class="actions">'+bookmark(e)+icon('next')+'</div></article>';
+}
+function rank(e){
+ if(archived(e))return 6;
+ if(e.watch)return 5;
+ if(state(e)==='unverified')return 4;
+ if(next(e)&&time(next(e).at)<Date.now()+7*day&&e.featured)return 0;
+ return e.featured?(funded(e)?1:2):3;
+}
+const deadline=e=>time(next(e)?.at||'2099-12-31');
+function compare(a,b){
+ if(opts.sort==='name')return name(a).localeCompare(name(b),lang);
+ if(opts.sort==='date')return (a.start_date||'9999').localeCompare(b.start_date||'9999');
+ if(opts.sort==='deadline')return deadline(a)-deadline(b);
+ return rank(a)-rank(b)||deadline(a)-deadline(b)||(a.start_date||'9999').localeCompare(b.start_date||'9999');
+}
+function render(){
+ if(!events.length)return;
+ const live=events.filter(e=>!archived(e)&&!e.watch);
+ $('#opens').textContent=live.filter(e=>state(e)==='open').length;
+ $('#total').textContent=events.length;
+ $('#funded').textContent=live.filter(funded).length;
+ $('#saved').textContent=events.filter(e=>saved.has(e.id)).length;
+ $('#title').textContent=label(titles,tab);
+ all('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab||b.dataset.tab==='live'&&['all','watch'].includes(tab)));
+ all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+ all('select').forEach(s=>{s.value=opts[s.id]||'';s.parentElement.classList.toggle('on',!!s.value&&s.value!=='recommend')});
+ const dirty=pick||$('#q').value||Object.values(opts).some(x=>x&&x!=='recommend');
+ const base=events.filter(e=>({live:live.includes(e),all:true,saved:saved.has(e.id),watch:e.watch,past:archived(e)})[tab]);
+ const matches={open:e=>state(e)==='open',featured:e=>e.featured,funded,week:e=>next(e)&&!archived(e)&&deadline(e)-Date.now()<=7*day,robot:e=>e.category.includes('robotics'),xr:e=>e.category.includes('xr'),applied:e=>applied.has(e.id)};
+ const keys=Object.keys(picks).filter(k=>tab!=='past'||['robot','xr','applied'].includes(k));
+ $('#quick').innerHTML='<button data-pick="" aria-pressed="'+(!pick)+'">'+t('不限|Any')+'</button>'+keys.map(k=>'<button data-pick="'+k+'" aria-pressed="'+(pick===k)+'">'+({featured:icon('hot'),funded:icon('plane'),week:icon('clock')}[k]||'')+label(picks,k)+'</button>').join('')+
+ (tab==='live'||tab==='watch'?'<button data-tab="'+(tab==='live'?'watch':'live')+'" aria-pressed="'+(tab==='watch')+'">'+(tab==='live'?t('持续关注|Watchlist'):t('返回近期|Upcoming'))+'</button>':'')+(dirty?'<button data-reset>'+t('重置|Reset')+'</button>':'');
+ const q=$('#q').value.trim().toLowerCase().split(/\s+/);
+ shown=base.filter(e=> (!pick||matches[pick](e))&&(!opts.status||state(e)===opts.status)&&(!opts.format||opts.format===e.format)&&(!opts.area||opts.area===(e.area||e.region))&&(!opts.travel||opts.travel===e.travel.status)&&q.every(s=>[e.name,e.id,e.display_name,e.name_en,e.location,e.location_zh,e.hardware_or_stack,e.brief?.zh,e.brief?.en,e.category.join(' '),e.area||e.region].join(' ').toLowerCase().includes(s))).sort(compare);
+ const hint=$('#hint');hint.textContent=tab==='saved'?t('收藏与报名标记仅保存在此浏览器。|Saved events and application markers stay in this browser.'):pick==='funded'?t('包含限额报销和有条件的资助机会，部分仅面向入围团队。点开赛事核对条件。|Includes capped travel and grants. Open an event for terms.'):'';
+ hint.hidden=!hint.textContent;
+ $('#count').textContent=shown.length;
+ const board=$('#board');board.className=view;
+ board.innerHTML=shown.length?'<div class="thead"><span>'+t('赛事 / 简介|Event / overview')+'</span><span>'+t('地点 / 日期|Location / dates')+'</span><span>'+t('最近截止|Next deadline')+'</span><span>'+t('差旅政策|Travel')+'</span><span>'+t('报名状态|Status')+'</span></div>'+shown.map(row).join(''):'<div class="empty">'+(tab==='saved'&&!saved.size?t('还没有收藏，点赛事旁的书签即可保存。|Use the bookmark beside an event to save it.'):t('没有匹配的赛事。|No matching events.'))+' <button data-tab="live">'+t('查看近期赛事|Explore events')+'</button></div>';
+ $('#calendar').disabled=!shown.some(e=>!archived(e)&&next(e));
+ $('#calendar').title=t('导出当前筛选下未过期的截止日|Export upcoming deadlines for the filtered list');
+}
+function anchor(href,text,cls=''){
+ return '<a target="_blank" rel="noopener noreferrer" class="'+cls+'" href="'+url(href)+'">'+esc(text)+icon('out')+'</a>'
+}
+function details(e){
+ current=e;
+ const dialog=$('#detail'), g=e.travel, archive=EVENT_CATALOG[e.id]||{};
+ const policy=g[lang]||(g.status==='online'?t('在线参与，无需差旅。|Participate online. No travel needed.'):t('暂无明确的交通资助信息，请向主办方确认。|No verified travel policy. Confirm with the organizer.'));
+ const dates=e.deadlines.map(x=>label(types,x.type)+'　'+esc(x.at.slice(0,16).replace('T',' '))+(x.at.length>10?' UTC+8':t('（当地日期）| (local date)'))).join('<br>');
+ const field=(k,v)=>'<dt>'+t(k)+'</dt><dd>'+v+'</dd>';
+ dialog.innerHTML='<div class="modalbar">'+badge(e)+bookmark(e)+'<button data-close aria-label="'+t('关闭|Close')+'">'+icon('close')+'</button></div>'+
+ '<h2 id="detail-title">'+esc(name(e))+'</h2><p>'+esc(brief(e))+'</p>'+
+ '<section class="policy">'+flight(e)+'<p>'+esc(policy)+'</p>'+(g.source?anchor(g.source,t('核对差旅政策|Check policy')):'')+'</section>'+
+ '<dl>'+field('地点|Location',esc(loc(e))+' · '+label(formats,e.format))+field('时间|Dates',esc(e.event_dates))+field('截止|Deadline',dates||esc(e.registration_window))+field('资格|Eligibility',esc(e.eligibility))+field('奖金|Prizes',esc(e.prize_pool))+field('提示|Notes',esc(e.notes))+field('最近核验|Verified',esc(e.last_verified))+'</dl>'+
+ '<div class="links">'+anchor(e.url,t('官方网站|Official site'))+(e.rules_url?anchor(e.rules_url,t('赛制与要求|Rules & format')):'')+'</div>'+
+ (archive.images||[]).map(i=>'<button class="preview" data-preview><img src="'+url(i.src)+'" alt="'+esc(i.caption?.[lang]||name(e))+'" loading="lazy"></button>').join('')+
+ (archive.projects?.length?'<h3>'+t('项目与参考|Projects & references')+'</h3>'+archive.projects.map(x=>'<section class="reference">'+anchor(x.url,x.name)+'<p>'+esc(x.desc?.[lang])+'</p></section>').join(''):'')+
+ '<div class="modalfoot"><button id="track" aria-pressed="'+applied.has(e.id)+'">'+icon('check')+(applied.has(e.id)?t('已报名|Applied'):t('标为已报名|Mark applied'))+'</button>'+
+ anchor(!archived(e)&&e.apply_url&&!(e.apply_type==='board'&&next(e)?.type!=='board')?e.apply_url:e.url,archived(e)||e.watch?t('查看活动|View event'):e.apply_type==='board'&&next(e)?.type==='board'?t('申请板卡|Request board'):state(e)==='interest_only'?t('登记意向|Interest form'):t('查看报名|View entry'),'primary')+'</div>';
+ all('#detail img').forEach(i=>i.onerror=()=>i.parentElement.hidden=true);
+ if(!dialog.open){dialog.showModal();dialog.scrollTop=0}
 }
 
-function getEventEnrichment(event, lang) {
-  const custom = EVENT_CATALOG[event.id] || {};
-  const isZh = lang === "zh";
 
-  const briefFromJson = event.brief && (typeof event.brief === "string" ? event.brief : event.brief[lang] || event.brief.zh || event.brief.en);
-  const briefFromCatalog = custom.brief && (custom.brief[lang] || custom.brief.zh || custom.brief.en);
-  const fallbackBrief = isZh
-    ? `${event.name}（${copy.zh.format[event.format] || event.format} · ${event.location || "线上"}）。${event.hardware_or_stack || ""} ${event.notes || ""}`.trim()
-    : `${event.name} (${copy.en.format[event.format] || event.format} · ${event.location || "Online"}). ${event.hardware_or_stack || ""} ${event.notes || ""}`.trim();
-  const brief = briefFromJson || briefFromCatalog || fallbackBrief;
-
-  const rawImages = Array.isArray(event.images) && event.images.length
-    ? event.images
-    : (custom.images || []);
-
-  const images = [
-    ...rawImages.map((img) => ({
-      src: img.src || img.url,
-      caption: typeof img.caption === "string" ? img.caption : (img.caption?.[lang] || img.caption?.zh || img.caption?.en || event.name),
-      fallbackSrc: buildBlueprintSvg(event, lang, "blueprint")
-    })),
-    {
-      src: buildBlueprintSvg(event, lang, "blueprint"),
-      caption: isZh ? "赛事核心信息与赛道概览卡" : "Event overview & track blueprint",
-      fallbackSrc: buildBlueprintSvg(event, lang, "blueprint")
-    }
-  ];
-  if (images.length < 2) {
-    images.push({
-      src: buildBlueprintSvg(event, lang, "stack"),
-      caption: isZh ? "硬件平台与参赛规格参考" : "Hardware stack & specification card",
-      fallbackSrc: buildBlueprintSvg(event, lang, "stack")
-    });
-  }
-
-  let projects = [];
-  if (Array.isArray(event.projects) && event.projects.length) {
-    projects = event.projects;
-  } else if (custom.projects && custom.projects.length) {
-    projects = custom.projects;
-  } else {
-    const url = validEventUrl(event.url);
-    if (url.includes("hackster.io/contests/")) {
-      projects.push({
-        name: isZh ? "Hackster 官方参赛作品库" : "Hackster Contest Projects",
-        tag: { zh: "官方作品", en: "Official Entries" },
-        desc: {
-          zh: "查看该赛事已提交的开源硬件方案、BOM 清单与复现教程。",
-          en: "Browse public hardware entries, BOMs, and build logs on Hackster."
-        },
-        url: url.replace(/\/$/, "") + "/projects"
-      });
-    } else {
-      projects.push({
-        name: isZh ? `${event.name} 官方页面与赛题指南` : `${event.name} Official Guide`,
-        tag: { zh: "官方资料", en: "Official Info" },
-        desc: {
-          zh: "查看主办方发布的赛题方向、往届回顾与硬件支持说明。",
-          en: "Official organizer portal for tracks, past highlights, and hardware guidelines."
-        },
-        url
-      });
-    }
-    projects.push({
-      name: isZh ? "全球硬件黑客松标杆作品拆解" : "Global Hardware Hackathon Benchmarks",
-      tag: { zh: "灵感参考", en: "Benchmarks" },
-      desc: {
-        zh: "收录 MakeMIT、CMU Build18、MIT Reality Hack 开源作品与 48H 工程铁律。",
-        en: "Curated MakeMIT, CMU Build18 & MIT Reality Hack open-source builds and design patterns."
-      },
-      url: "https://github.com/AlexDrives/hardware-hackathon-radar/blob/main/docs/makemit-and-benchmarks.md"
-    });
-  }
-
-  return {
-    brief,
-    images,
-    projects: projects.map((p) => ({
-      name: typeof p.name === "string" ? p.name : (p.name?.[lang] || p.name?.zh || ""),
-      tag: typeof p.tag === "string" ? p.tag : (p.tag?.[lang] || p.tag?.zh || ""),
-      desc: typeof p.desc === "string" ? p.desc : (p.desc?.[lang] || p.desc?.zh || ""),
-      url: validEventUrl(p.url)
-    }))
-  };
+function reset(){pick='';opts={sort:'recommend'};$('#q').value=''}
+function toggle(setOfIds,k,id){
+ if(setOfIds.has(id))setOfIds.delete(id);else setOfIds.add(id);
+ set(k,[...setOfIds].join(','));
 }
-
-let language = localStorage.getItem("radar-language") === "en" ? "en" : "zh";
-let events = [];
-let activeEventId = null;
-let lastFocusedCard = null;
-const byId = (id) => document.getElementById(id);
-const grid = byId("event-grid");
-const safeText = (value) => String(value ?? "");
-
-function setLanguage(next) {
-  language = next;
-  localStorage.setItem("radar-language", language);
-  document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
-  document.querySelectorAll("[data-i18n]").forEach((element) => {
-    const value = copy[language][element.dataset.i18n];
-    if (typeof value === "string") element.innerHTML = value;
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
-    element.placeholder = copy[language][element.dataset.i18nPlaceholder];
-  });
-  byId("language-toggle").textContent = language === "zh" ? "EN" : "中文";
-  byId("language-toggle").setAttribute("aria-label", language === "zh" ? "Switch to English" : "切换到中文");
-  byId("search").setAttribute("aria-label", copy[language].search_placeholder);
-  byId("status-filter").setAttribute("aria-label", copy[language].filter_status);
-  byId("region-filter").setAttribute("aria-label", copy[language].filter_region);
-  renderEvents();
-  if (activeEventId) {
-    const current = events.find((item) => item.id === activeEventId);
-    if (current) populateEventModal(current);
-  }
-}
-
-function make(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = safeText(text);
-  return node;
-}
-
-function validEventUrl(raw) {
-  try {
-    const url = new URL(raw);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "https://github.com/AlexDrives/hardware-hackathon-radar";
-  } catch {
-    return "https://github.com/AlexDrives/hardware-hackathon-radar";
-  }
-}
-
-function statusGroup(status) {
-  if (status === "open") return "open";
-  if (status === "opening_soon" || status === "interest_only") return "soon";
-  if (status === "unverified") return "unverified";
-  return "reference";
-}
-
-function createEventCard(event) {
-  const t = copy[language];
-  const card = make("article", "event-card");
-  card.tabIndex = 0;
-  card.setAttribute("role", "button");
-  card.setAttribute("aria-label", `${event.name} — ${t.inspect_btn}`);
-  card.dataset.eventId = event.id;
-
-  const top = make("div", "card-top");
-  const status = make("span", `status-pill ${statusGroup(event.registration_status)}`, t.status[event.registration_status] || t.status.unverified);
-  const region = make("span", "region-label", `${t.region[event.region] || event.region} · ${t.format[event.format] || event.format}`);
-  top.append(status, region);
-
-  const title = make("h3", "card-title", event.name);
-  const meta = make("div", "card-meta");
-  if (event.event_dates) meta.append(make("span", "", `◷ ${event.event_dates}`));
-  if (event.location) meta.append(make("span", "", `⌖ ${event.location}`));
-
-  const descriptionText = event.hardware_or_stack || event.eligibility || event.notes || "";
-  const description = make("p", "card-description", descriptionText);
-
-  const bottom = make("div", "card-bottom");
-  const categories = make("div", "category-list");
-  (event.category || []).slice(0, 3).forEach((category) => categories.append(make("span", "category", category.replaceAll("-", " "))));
-
-  const actions = make("div", "card-actions");
-  const inspectBtn = make("button", "card-inspect-btn", t.inspect_btn);
-  inspectBtn.type = "button";
-  inspectBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openEventModal(event, card);
-  });
-
-  const link = make("a", "event-link");
-  link.href = validEventUrl(event.url);
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.append(document.createTextNode(t.action), make("span", "", "↗"));
-  link.addEventListener("click", (e) => e.stopPropagation());
-
-  actions.append(inspectBtn, link);
-  bottom.append(categories, actions);
-  card.append(top, title, meta, description, bottom);
-
-  card.addEventListener("click", () => openEventModal(event, card));
-  card.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openEventModal(event, card);
-    }
-  });
-  return card;
-}
-
-function populateEventModal(event) {
-  const t = copy[language];
-  const enriched = getEventEnrichment(event, language);
-
-  const badges = byId("modal-badges");
-  const statusPill = make("span", `status-pill ${statusGroup(event.registration_status)}`, t.status[event.registration_status] || t.status.unverified);
-  const regionLabel = make("span", "region-label", `${t.region[event.region] || event.region} · ${t.format[event.format] || event.format}`);
-  badges.replaceChildren(statusPill, regionLabel);
-
-  byId("modal-title").textContent = safeText(event.name);
-  const modalMeta = byId("modal-meta");
-  const metaNodes = [];
-  if (event.event_dates) metaNodes.push(make("span", "", `◷ ${event.event_dates}`));
-  if (event.location) metaNodes.push(make("span", "", `⌖ ${event.location}`));
-  modalMeta.replaceChildren(...metaNodes);
-
-  const officialLink = byId("modal-official-link");
-  officialLink.href = validEventUrl(event.url);
-  byId("modal-verified").textContent = event.last_verified ? `${t.verified} · ${event.last_verified}` : "";
-  byId("modal-brief").textContent = enriched.brief;
-
-  const factsEl = byId("modal-facts");
-  const factRows = [
-    [t.reg_window, event.registration_window],
-    [t.prize, event.prize_pool],
-    [t.eligibility, event.eligibility],
-    [t.hardware, event.hardware_or_stack],
-    [t.notes, event.notes]
-  ];
-  const factNodes = [];
-  factRows.forEach(([label, val]) => {
-    if (!val) return;
-    const box = make("div", "modal-fact");
-    box.append(make("dt", "", label), make("dd", "", val));
-    factNodes.push(box);
-  });
-  factsEl.replaceChildren(...factNodes);
-
-  const galleryEl = byId("modal-gallery");
-  const galleryNodes = enriched.images.map((item) => {
-    const fig = make("figure", "gallery-item");
-    const img = document.createElement("img");
-    img.src = item.src;
-    img.alt = item.caption;
-    img.loading = "lazy";
-    img.addEventListener("error", () => {
-      if (img.src !== item.fallbackSrc) img.src = item.fallbackSrc;
-    });
-    const cap = make("figcaption", "", item.caption);
-    fig.append(img, cap);
-    fig.addEventListener("click", () => openLightbox(img.src, item.caption));
-    return fig;
-  });
-  galleryEl.replaceChildren(...galleryNodes);
-
-  const projectsEl = byId("modal-projects");
-  const projectNodes = enriched.projects.map((proj) => {
-    const pCard = make("article", "project-card");
-    const head = make("div", "project-head");
-    head.append(make("h4", "project-name", proj.name));
-    if (proj.tag) head.append(make("span", "project-tag", proj.tag));
-    const desc = make("p", "project-desc", proj.desc);
-    const link = make("a", "project-link", t.visit_project);
-    link.href = proj.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    pCard.append(head, desc, link);
-    return pCard;
-  });
-  projectsEl.replaceChildren(...projectNodes);
-}
-
-function openEventModal(event, triggerEl) {
-  activeEventId = event.id;
-  lastFocusedCard = triggerEl || document.activeElement;
-  populateEventModal(event);
-  const modal = byId("event-modal");
-  modal.hidden = false;
-  document.body.classList.add("modal-open");
-  modal.querySelector(".modal-scroll").scrollTop = 0;
-  byId("modal-close").focus();
-}
-
-function closeEventModal() {
-  const modal = byId("event-modal");
-  if (modal.hidden) return;
-  modal.hidden = true;
-  activeEventId = null;
-  document.body.classList.remove("modal-open");
-  if (lastFocusedCard && typeof lastFocusedCard.focus === "function") {
-    lastFocusedCard.focus();
-  }
-}
-
-function openLightbox(src, caption) {
-  byId("lightbox-img").src = src;
-  byId("lightbox-img").alt = caption;
-  byId("lightbox-caption").textContent = caption;
-  byId("image-lightbox").hidden = false;
-  byId("lightbox-close").focus();
-}
-
-function closeLightbox() {
-  const box = byId("image-lightbox");
-  if (box.hidden) return;
-  box.hidden = true;
-  byId("lightbox-img").src = "";
-}
-
-function renderEvents() {
-  if (!events.length) return;
-  const statusFilter = byId("status-filter").value;
-  const regionFilter = byId("region-filter").value;
-  const query = byId("search").value.trim().toLocaleLowerCase();
-  const order = {open: 0, soon: 1, unverified: 2, reference: 3};
-  const filtered = events.filter((event) => {
-    const matchesStatus = statusFilter === "all" || statusGroup(event.registration_status) === statusFilter;
-    const matchesRegion = regionFilter === "all" || event.region === regionFilter;
-    const haystack = [event.name, event.region, event.location, event.event_dates, event.registration_window,
-      event.eligibility, event.hardware_or_stack, event.prize_pool, event.notes, ...(event.category || [])]
-      .join(" ").toLocaleLowerCase();
-    return matchesStatus && matchesRegion && (!query || haystack.includes(query));
-  }).sort((a, b) => order[statusGroup(a.registration_status)] - order[statusGroup(b.registration_status)]);
-
-  grid.replaceChildren(...filtered.map(createEventCard));
-  grid.setAttribute("aria-busy", "false");
-  byId("empty-state").hidden = filtered.length > 0;
-  byId("result-count").textContent = copy[language].results(filtered.length, events.length);
-}
-
-async function loadData() {
-  try {
-    const response = await fetch(DATA_URL, {cache: "no-cache"});
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    events = Array.isArray(data.events) ? data.events : [];
-    const openCount = events.filter((event) => event.registration_status === "open").length;
-    byId("count-open").textContent = String(openCount).padStart(2, "0");
-    byId("count-total").textContent = String(events.length).padStart(2, "0");
-    byId("updated-date").textContent = safeText(data.last_updated || "—");
-    renderEvents();
-  } catch {
-    grid.setAttribute("aria-busy", "false");
-    const error = make("p", "load-error", copy[language].load_error);
-    grid.replaceChildren(error);
-  }
-}
-
-byId("language-toggle").addEventListener("click", () => setLanguage(language === "zh" ? "en" : "zh"));
-byId("search").addEventListener("input", renderEvents);
-byId("status-filter").addEventListener("change", renderEvents);
-byId("region-filter").addEventListener("change", renderEvents);
-byId("modal-close").addEventListener("click", closeEventModal);
-byId("lightbox-close").addEventListener("click", closeLightbox);
-document.querySelectorAll("[data-close-modal]").forEach((el) => el.addEventListener("click", closeEventModal));
-document.querySelectorAll("[data-close-lightbox]").forEach((el) => el.addEventListener("click", closeLightbox));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if (!byId("image-lightbox").hidden) {
-      closeLightbox();
-    } else if (!byId("event-modal").hidden) {
-      closeEventModal();
-    }
-  }
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('button,article,dialog');
+ if(!a)return;
+ const d=a.dataset;
+ if(a.matches('dialog')){
+   const r=a.getBoundingClientRect();
+   if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)a.close();
+   return;
+ }
+ if('close' in d)return a.closest('dialog').close();
+ if('preview' in d){
+   const i=a.querySelector('img');$('#zoom img').src=i.src;$('#zoom img').alt=i.alt;
+   return $('#zoom').showModal();
+ }
+ if(d.star){
+   toggle(saved,'radar-stars',d.star);
+   a.setAttribute('aria-pressed',saved.has(d.star));
+   render();
+   if(!$('#detail').open)all('#board .star').find(b=>b.dataset.star===d.star)?.focus({preventScroll:true});
+   return;
+ }
+ if(a.id==='track'){
+   toggle(applied,'radar-applied',current.id);
+   details(current);render();$('#track').focus({preventScroll:true});return;
+ }
+ if(d.detail||d.id)return details(events.find(e=>e.id===(d.detail||d.id)));
+ if(a.id==='retry')return loadData();
+ if(a.id==='calendar')return calendar();
+ if(a.id==='lang'){
+   lang=lang==='zh'?'en':'zh';set('radar-language',lang);controls();
+ }else if(d.tab){tab=d.tab;reset()}
+ else if(d.view){view=d.view;set('radar-view',view)}
+ else if('reset' in d)reset();
+ else if('pick' in d){
+   if(a.closest('.stats')){tab='live';reset()}
+   pick=pick===d.pick?'':d.pick;
+   if(pick==='funded')opts.travel='';
+   if(pick==='open')opts.status='';
+ }else return;
+ render();
+ if(a.closest('.stats'))$('#events').scrollIntoView();
 });
-
-setLanguage(language);
+$('#q').oninput=()=>render();
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!$('dialog[open]')&&e.target!==$('#q')){
+   e.preventDefault();$('#q').focus();
+ }
+});
+function calendar(){
+ const utc=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const stamp=utc(new Date());
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hardware Radar//Deadlines//EN'];
+ let n=0;
+ for(const e of shown.filter(e=>!archived(e)))for(const {at,type} of e.deadlines){
+   if(time(at)<Date.now())continue;
+   const start=at.length===10?';VALUE=DATE:'+at.replaceAll('-',''):':'+utc(new Date(at));
+   const title=(label(types,type)+' · '+name(e)).replace(/([\\,;])/g,'\\$1').replace(/\r?\n/g,'\\n');
+   lines.push('BEGIN:VEVENT','UID:'+e.id+'-'+type+'-'+at.slice(0,10)+'@alexdrives.github.io','DTSTAMP:'+stamp,'DTSTART'+start,'SUMMARY:'+title,'URL:'+e.url,'END:VEVENT');
+   n++;
+ }
+ lines.push('END:VCALENDAR','');
+ const file=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+ const a=document.createElement('a');a.href=file;a.download='radar.ics';a.click();setTimeout(()=>URL.revokeObjectURL(file),5000);
+ toast(n+t(' 个截止日已导出| deadlines exported'));
+}
+async function loadData(){
+ const board=$('#board');
+ board.setAttribute('aria-busy','true');
+ board.innerHTML='';
+ try{
+   const res=await fetch(DATA_URL+'?v=20261226b',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+   if(!res.ok)throw Error('data unavailable');
+   const data=await res.json();
+   events=data.events.map(e=>({...e,deadlines:e.deadlines||[],travel:e.travel||{status:'unknown'}}));
+   $('#updated').textContent=data.last_updated;
+   render();
+ }catch(err){
+   board.innerHTML='<div class="empty">'+t('暂时无法读取数据|Data unavailable')+' <button id="retry">'+t('重试|Retry')+'</button> · '+anchor('https://github.com/AlexDrives/hardware-hackathon-radar','GitHub')+'</div>';
+ }finally{board.setAttribute('aria-busy','false')}
+}
+controls();
 loadData();
